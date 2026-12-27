@@ -55,7 +55,7 @@
         width: min(46vw, 180px);
         aspect-ratio: 1 / 1;
         margin: 0 auto;
-        animation: powerUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, aliveFloat 5s ease-in-out 1s infinite;
+        animation: powerUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, aliveFloat 9s ease-in-out 1s infinite;
         will-change: transform;
       }
       /* Pulsing halo behind the logo */
@@ -64,7 +64,7 @@
         position: absolute; inset: -16px;
         border-radius: 50%;
         background: radial-gradient(circle, rgba(56, 200, 255, 0.26), rgba(47, 157, 255, 0.08) 55%, rgba(47, 157, 255, 0) 72%);
-        animation: haloPulse 3.2s ease-in-out infinite;
+        animation: haloPulse 5.5s ease-in-out infinite;
         pointer-events: none;
       }
       /* Slow rotating ring of light around the logo */
@@ -78,7 +78,7 @@
         -webkit-mask: radial-gradient(circle, transparent 61%, #000 63%, #000 72%, transparent 74%);
         mask: radial-gradient(circle, transparent 61%, #000 63%, #000 72%, transparent 74%);
         filter: blur(3px);
-        animation: spin 6s linear infinite;
+        animation: spin 28s linear infinite;
         pointer-events: none;
       }
       /* Bright light sweep that visibly travels around the ring */
@@ -92,7 +92,7 @@
         -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%, #000 73%, transparent 75%);
         mask: radial-gradient(circle, transparent 60%, #000 62%, #000 73%, transparent 75%);
         filter: blur(1.5px);
-        animation: spin 3.5s linear infinite;
+        animation: spin 16s linear infinite;
         pointer-events: none;
       }
       .logo-ring.r2 {
@@ -101,7 +101,7 @@
           rgba(127, 227, 255, 0) 0deg, rgba(127, 227, 255, 0.5) 26deg, rgba(127, 227, 255, 0) 64deg,
           rgba(127, 227, 255, 0) 190deg, rgba(56, 200, 255, 0.45) 226deg, rgba(127, 227, 255, 0) 268deg,
           rgba(127, 227, 255, 0) 360deg);
-        animation: spinRev 9s linear infinite;
+        animation: spinRev 38s linear infinite;
       }
       /* Blue flame shimmer breathing behind the edges of the logo */
       .logo-shimmer {
@@ -112,7 +112,7 @@
           radial-gradient(ellipse 30% 20% at 88% 62%, rgba(56, 200, 255, 0.20), rgba(56, 200, 255, 0) 70%),
           radial-gradient(ellipse 26% 16% at 50% 2%, rgba(127, 227, 255, 0.18), rgba(127, 227, 255, 0) 70%);
         filter: blur(9px);
-        animation: flicker 2.6s ease-in-out infinite;
+        animation: flicker 4.8s ease-in-out infinite;
         pointer-events: none;
       }
       .logo-img {
@@ -129,19 +129,19 @@
       .logo-orbits svg { display: block; width: 100%; height: 100%; overflow: visible; }
       .logo-orbits .orbit { transform-box: fill-box; transform-origin: center; }
       .logo-orbits circle { fill: none; stroke-linecap: round; }
-      .logo-orbits .o-a { animation: spin 5s linear infinite; }
+      .logo-orbits .o-a { animation: spin 24s linear infinite; }
       .logo-orbits .o-a circle { stroke: rgba(155, 232, 255, 0.95); stroke-width: 1; stroke-dasharray: 30 12 5 14; }
-      .logo-orbits .o-b { animation: spinRev 8s linear infinite; }
+      .logo-orbits .o-b { animation: spinRev 32s linear infinite; }
       .logo-orbits .o-b circle { stroke: rgba(56, 200, 255, 0.8); stroke-width: 1.5; stroke-dasharray: 44 18 9 22; }
-      .logo-orbits .o-c { animation: spin 11s linear infinite; }
+      .logo-orbits .o-c { animation: spin 40s linear infinite; }
       .logo-orbits .o-c circle { stroke: rgba(127, 227, 255, 0.7); stroke-width: 0.9; stroke-dasharray: 3 7; }
       /* Small spark particles orbiting the circle, opposite directions */
       .spark-orbit {
         position: absolute; inset: -5px;
-        animation: spin 7s linear infinite;
+        animation: spin 26s linear infinite;
         pointer-events: none;
       }
-      .spark-orbit.rev { inset: -11px; animation: spinRev 11s linear infinite; }
+      .spark-orbit.rev { inset: -11px; animation: spinRev 36s linear infinite; }
       .spark-orbit i {
         position: absolute;
         width: 5px; height: 5px; border-radius: 50%;
@@ -171,50 +171,93 @@
         filter: blur(7px);
         will-change: opacity, transform;
       }
-      /* Ring of firelight hugging the star, where the artwork's flames wrap it */
+      /* Ring of firelight hugging the star, where the artwork's flames wrap it —
+         slow breathing swell, brightest low where the flames root */
       .flame-glow.f-ring {
         inset: 13%;
-        background: radial-gradient(circle, rgba(56, 200, 255, 0) 34%, rgba(56, 200, 255, 0.58) 55%, rgba(14, 123, 255, 0.30) 66%, rgba(56, 200, 255, 0) 78%);
-        animation: flameFlicker 1.6s ease-in-out infinite;
+        background: radial-gradient(circle, rgba(56, 200, 255, 0) 32%, rgba(155, 232, 255, 0.28) 46%, rgba(56, 200, 255, 0.62) 57%, rgba(14, 123, 255, 0.30) 68%, rgba(56, 200, 255, 0) 80%);
+        transform-origin: 50% 72%;
+        animation: flameRing 6.4s ease-in-out infinite;
       }
-      /* Pulsing core of light right over the star itself */
+      /* Pulsing core of light right over the star itself — slow, warm swell */
       .flame-glow.f-core {
         inset: 29%;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(155, 232, 255, 0.35) 42%, rgba(56, 200, 255, 0) 72%);
-        animation: corePulse 2s ease-in-out infinite;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.62), rgba(155, 232, 255, 0.38) 42%, rgba(56, 200, 255, 0) 72%);
+        animation: corePulse 4.6s ease-in-out infinite;
+      }
+      @keyframes flameRing {
+        0%, 100% { opacity: 0.38; transform: scale(0.97) translateY(2px); }
+        27% { opacity: 0.88; transform: scale(1.03) translateY(-1px); }
+        51% { opacity: 0.52; transform: scale(0.99) translateY(1px); }
+        73% { opacity: 0.95; transform: scale(1.05) translateY(-2px); }
+        88% { opacity: 0.6; transform: scale(1) translateY(0); }
       }
       @keyframes corePulse {
-        0%, 100% { opacity: 0.15; transform: scale(0.88); }
-        45% { opacity: 0.8; transform: scale(1.14); }
-        70% { opacity: 0.35; transform: scale(0.98); }
+        0%, 100% { opacity: 0.28; transform: scale(0.92) translateY(1px); }
+        38% { opacity: 0.78; transform: scale(1.08) translateY(-1px); }
+        62% { opacity: 0.44; transform: scale(0.98); }
+        81% { opacity: 0.68; transform: scale(1.04); }
       }
-      /* Flame tongues behind the top point of the star */
+      /* Flame tongues behind the top point of the star — bright at the base
+         by the star, soft and wispy at the tip, licking upward */
       .flame-glow.f-top {
         left: 33%; top: 4%; width: 34%; height: 32%;
-        background: radial-gradient(ellipse 55% 70% at 50% 88%, rgba(155, 232, 255, 0.85), rgba(56, 200, 255, 0.38) 55%, rgba(56, 200, 255, 0) 75%);
+        background: radial-gradient(ellipse 55% 70% at 50% 92%, rgba(255, 255, 255, 0.95), rgba(155, 232, 255, 0.72) 30%, rgba(56, 200, 255, 0.34) 58%, rgba(56, 200, 255, 0) 78%);
         transform-origin: 50% 100%;
-        animation: flameFlicker 1.1s ease-in-out 0.3s infinite;
+        animation: flameLickTop 3.9s ease-in-out 0.4s infinite;
       }
-      /* Flames climbing the left side of the star */
+      /* Flames climbing the left side of the star — base low and bright,
+         tip drifting up and inward */
       .flame-glow.f-left {
         left: 4%; top: 26%; width: 30%; height: 30%;
-        background: radial-gradient(ellipse 62% 58% at 78% 72%, rgba(56, 200, 255, 0.8), rgba(14, 123, 255, 0.34) 55%, rgba(56, 200, 255, 0) 75%);
-        transform-origin: 80% 90%;
-        animation: flameFlicker 1.3s ease-in-out 0.9s infinite;
+        background: radial-gradient(ellipse 62% 58% at 82% 88%, rgba(255, 255, 255, 0.82), rgba(56, 200, 255, 0.68) 34%, rgba(14, 123, 255, 0.30) 58%, rgba(56, 200, 255, 0) 78%);
+        transform-origin: 82% 96%;
+        animation: flameLickLeft 4.7s ease-in-out 1.3s infinite;
       }
       /* Flames climbing the right side of the star */
       .flame-glow.f-right {
         right: 4%; top: 28%; width: 30%; height: 30%;
-        background: radial-gradient(ellipse 62% 58% at 22% 72%, rgba(56, 200, 255, 0.8), rgba(14, 123, 255, 0.34) 55%, rgba(56, 200, 255, 0) 75%);
-        transform-origin: 20% 90%;
-        animation: flameFlicker 1.45s ease-in-out 0.55s infinite;
+        background: radial-gradient(ellipse 62% 58% at 18% 88%, rgba(255, 255, 255, 0.82), rgba(56, 200, 255, 0.68) 34%, rgba(14, 123, 255, 0.30) 58%, rgba(56, 200, 255, 0) 78%);
+        transform-origin: 18% 96%;
+        animation: flameLickRight 5.3s ease-in-out 0.8s infinite;
       }
-      /* Flames curling around the lower point of the star */
+      /* Flames curling around the lower point of the star — the root fire,
+         brightest at the bottom, rising up around the point */
       .flame-glow.f-bottom {
         left: 30%; bottom: 10%; width: 40%; height: 34%;
-        background: radial-gradient(ellipse 58% 66% at 50% 22%, rgba(56, 200, 255, 0.78), rgba(14, 123, 255, 0.34) 55%, rgba(56, 200, 255, 0) 75%);
-        transform-origin: 50% 0%;
-        animation: flameFlicker 1.2s ease-in-out 1.3s infinite;
+        background: radial-gradient(ellipse 58% 66% at 50% 88%, rgba(255, 255, 255, 0.88), rgba(155, 232, 255, 0.6) 32%, rgba(56, 200, 255, 0.36) 56%, rgba(56, 200, 255, 0) 78%);
+        transform-origin: 50% 100%;
+        animation: flameLickBottom 4.4s ease-in-out 2s infinite;
+      }
+      /* Living fire: each zone rises, stretches and falls back on its own
+         uneven rhythm — swell, dip, taller lick, settle — never in sync */
+      @keyframes flameLickTop {
+        0%, 100% { opacity: 0.34; transform: translateY(4px) scaleY(0.82) scaleX(0.97) skewX(0deg); }
+        24% { opacity: 0.92; transform: translateY(-2px) scaleY(1.18) scaleX(1.02) skewX(-2.5deg); }
+        43% { opacity: 0.5; transform: translateY(1px) scaleY(0.94) scaleX(0.99) skewX(1deg); }
+        66% { opacity: 1; transform: translateY(-4px) scaleY(1.32) scaleX(1.04) skewX(2deg); }
+        84% { opacity: 0.58; transform: translateY(0) scaleY(1.04) scaleX(1) skewX(-1deg); }
+      }
+      @keyframes flameLickLeft {
+        0%, 100% { opacity: 0.3; transform: translateY(3px) translateX(1px) scaleY(0.85) scaleX(0.96) skewX(0deg); }
+        29% { opacity: 0.88; transform: translateY(-3px) translateX(-1px) scaleY(1.2) scaleX(1.03) skewX(3deg); }
+        52% { opacity: 0.46; transform: translateY(0) scaleY(0.97) skewX(-1.5deg); }
+        71% { opacity: 0.97; transform: translateY(-5px) scaleY(1.3) scaleX(1.05) skewX(2deg); }
+        87% { opacity: 0.55; transform: translateY(-1px) scaleY(1.06); }
+      }
+      @keyframes flameLickRight {
+        0%, 100% { opacity: 0.36; transform: translateY(3px) translateX(-1px) scaleY(0.84) scaleX(0.97); }
+        21% { opacity: 0.7; transform: translateY(-1px) scaleY(1.05) skewX(-2deg); }
+        47% { opacity: 1; transform: translateY(-4px) translateX(1px) scaleY(1.28) scaleX(1.04) skewX(-3deg); }
+        64% { opacity: 0.48; transform: translateY(1px) scaleY(0.93) skewX(1deg); }
+        82% { opacity: 0.9; transform: translateY(-3px) scaleY(1.16) skewX(-1.5deg); }
+      }
+      @keyframes flameLickBottom {
+        0%, 100% { opacity: 0.38; transform: translateY(3px) scaleY(0.86) scaleX(0.98); }
+        26% { opacity: 0.95; transform: translateY(-2px) scaleY(1.16) scaleX(1.03) skewX(1.5deg); }
+        49% { opacity: 0.54; transform: translateY(1px) scaleY(0.96) skewX(-1deg); }
+        68% { opacity: 1; transform: translateY(-3px) scaleY(1.26) scaleX(1.05) skewX(-2deg); }
+        85% { opacity: 0.62; transform: translateY(0) scaleY(1.05); }
       }
       /* Slow light shimmer sweeping across the whole flame area */
       .flame-shimmer {
@@ -223,7 +266,7 @@
         background: linear-gradient(112deg, rgba(155, 232, 255, 0) 30%, rgba(255, 255, 255, 0.42) 47%, rgba(155, 232, 255, 0.28) 52%, rgba(56, 200, 255, 0.10) 58%, rgba(155, 232, 255, 0) 70%);
         background-size: 260% 100%;
         background-position: 130% 0;
-        animation: shimmerSweep 3.8s ease-in-out infinite;
+        animation: shimmerSweep 11s ease-in-out infinite;
         pointer-events: none;
       }
       @keyframes shimmerSweep {
@@ -239,14 +282,14 @@
         background: var(--ice);
         box-shadow: 0 0 6px 1px rgba(56, 200, 255, 0.85);
         opacity: 0;
-        animation: emberRise 2.6s linear infinite;
+        animation: emberRise 5.2s linear infinite;
       }
-      .embers i:nth-child(1) { left: 22%; animation-duration: 2.3s; animation-delay: 0.2s; }
-      .embers i:nth-child(2) { left: 41%; animation-duration: 3.1s; animation-delay: 1.1s; width: 2px; height: 2px; }
-      .embers i:nth-child(3) { left: 55%; animation-duration: 2.7s; animation-delay: 0.6s; }
-      .embers i:nth-child(4) { left: 68%; animation-duration: 3.4s; animation-delay: 1.7s; width: 2px; height: 2px; }
-      .embers i:nth-child(5) { left: 33%; animation-duration: 2.9s; animation-delay: 2s; width: 2px; height: 2px; }
-      .embers i:nth-child(6) { left: 78%; animation-duration: 2.5s; animation-delay: 0.9s; }
+      .embers i:nth-child(1) { left: 22%; animation-duration: 4.6s; animation-delay: 0.3s; }
+      .embers i:nth-child(2) { left: 41%; animation-duration: 6.1s; animation-delay: 1.8s; width: 2px; height: 2px; }
+      .embers i:nth-child(3) { left: 55%; animation-duration: 5.4s; animation-delay: 1s; }
+      .embers i:nth-child(4) { left: 68%; animation-duration: 6.6s; animation-delay: 2.7s; width: 2px; height: 2px; }
+      .embers i:nth-child(5) { left: 33%; animation-duration: 5.8s; animation-delay: 3.4s; width: 2px; height: 2px; }
+      .embers i:nth-child(6) { left: 78%; animation-duration: 4.9s; animation-delay: 1.5s; }
       @keyframes emberRise {
         0% { transform: translate(0, 0) scale(1); opacity: 0; }
         12% { opacity: 0.95; }
@@ -271,21 +314,12 @@
         100% { opacity: 1; transform: scale(1); filter: brightness(1); }
       }
       /* The whole stage floats up and down while it breathes, once the
-         entrance settles — a slow, clearly visible rise and settle. */
+         entrance settles — now a slow, gentle drift to match the calmer rings. */
       @keyframes aliveFloat {
-        0%, 100% { transform: translateY(3px) scale(1); }
-        30% { transform: translateY(-4px) scale(1.028); }
-        50% { transform: translateY(-6px) scale(1.045); }
-        72% { transform: translateY(-2px) scale(1.018); }
-      }
-      /* Uneven flame lick: big brightness swings, quick swells and deep
-         dips, never a steady beat — noticeable at a glance */
-      @keyframes flameFlicker {
-        0%, 100% { opacity: 0.22; transform: scaleY(0.86) scaleX(0.98); }
-        22% { opacity: 1; transform: scaleY(1.16) scaleX(1.04); }
-        45% { opacity: 0.38; transform: scaleY(0.94) scaleX(0.99); }
-        63% { opacity: 1; transform: scaleY(1.24) scaleX(1.05); }
-        82% { opacity: 0.5; transform: scaleY(1.02) scaleX(1); }
+        0%, 100% { transform: translateY(2px) scale(1); }
+        35% { transform: translateY(-3px) scale(1.015); }
+        55% { transform: translateY(-4px) scale(1.022); }
+        75% { transform: translateY(-1px) scale(1.008); }
       }
       .wordmark {
         font-family: "Chakra Petch", sans-serif; font-weight: 700;
@@ -322,14 +356,14 @@
         overflow: hidden;
         background: linear-gradient(90deg, var(--blue) 0%, var(--azure) 45%, var(--cyan) 82%, var(--ice) 100%);
         transition: width 0.6s ease;
-        animation: fillPulse 2.6s ease-in-out infinite;
+        animation: fillPulse 4.8s ease-in-out infinite;
       }
       .progress-fill::after {
         content: "";
         position: absolute; inset: 0;
         background: linear-gradient(105deg, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0) 75%);
         background-size: 220% 100%;
-        animation: sheen 2.8s linear infinite;
+        animation: sheen 10s linear infinite;
         pointer-events: none;
       }
       @keyframes sheen {
