@@ -344,6 +344,52 @@
         border-color: var(--teal);
         background: var(--teal);
       }
+      /* Real tappable checkbox, styled to match the old decorative box */
+      input.task-check {
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0;
+        cursor: pointer;
+        position: relative;
+        background: transparent;
+      }
+      input.task-check:checked {
+        border-color: var(--teal);
+        background: var(--teal);
+      }
+      input.task-check:checked::after {
+        content: "✓";
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: #02120C; line-height: 1;
+      }
+
+      /* ---------- Sync setup footer ---------- */
+      .sync-note {
+        margin: 14px 0 0; text-align: center; min-height: 1em;
+        font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em;
+      }
+      .sync-setup { margin-top: 12px; text-align: center; }
+      .sync-btn {
+        font-family: "Chakra Petch", sans-serif; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.12em; text-transform: uppercase;
+        color: var(--muted); background: transparent;
+        border: 1px solid rgba(125, 148, 184, 0.4); border-radius: 6px;
+        padding: 7px 14px; cursor: pointer;
+      }
+      .sync-panel { margin-top: 12px; }
+      .sync-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+      .sync-row input {
+        flex: 1 1 180px; max-width: 320px;
+        font-family: inherit; font-size: 14px; font-weight: 600;
+        color: var(--text); background: rgba(2, 6, 20, 0.9);
+        border: 1px solid rgba(125, 148, 184, 0.4); border-radius: 6px;
+        padding: 8px 10px;
+      }
+      .sync-help {
+        margin: 10px auto 0; max-width: 420px;
+        font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.45;
+      }
       .qtext { font-size: 17px; font-weight: 600; line-height: 1.35; flex: 1 1 auto; }
       li.task.done { opacity: 0.55; }
       li.task.done .qtext { text-decoration: line-through; text-decoration-color: rgba(47, 224, 184, 0.6); }
@@ -399,6 +445,19 @@
       <div id="lockedBox"></div>
 
       <p class="updated" id="footText"></p>
+
+      <p class="sync-note" id="syncNote"></p>
+      <div class="sync-setup">
+        <button type="button" class="sync-btn" id="syncToggleBtn">Sync setup</button>
+        <div class="sync-panel" id="syncPanel" hidden>
+          <div class="sync-row">
+            <input type="password" id="syncTokenInput" placeholder="GitHub token" autocomplete="off" />
+            <button type="button" class="sync-btn" id="syncSaveBtn">Save</button>
+            <button type="button" class="sync-btn" id="syncRemoveBtn">Remove</button>
+          </div>
+          <p class="sync-help">Paste a GitHub token once. It stays in this browser only and lets your checks save to the shared list.</p>
+        </div>
+      </div>
     </div>
 
     <script>
@@ -425,6 +484,129 @@
       var TIME_ORDER = { Now: 0, Soon: 1, Later: 2, Done: 3 };
       var PRIO_ORDER = { High: 0, Med: 1, Low: 2 };
       var DIFF_ORDER = { Easy: 0, Med: 1, Hard: 2 };
+
+      var GIST_API = "https://api.github.com/gists/10d12642d68d7f029d24f2c61d994a9e";
+      var OVERRIDE_KEY = "svTodoOverrides";
+      var TOKEN_KEY = "svGhToken";
+      var currentData = null;
+      var syncFailed = false;
+
+      function isTier(t) { return t === "Now" || t === "Soon" || t === "Later"; }
+
+      function loadOverrides() {
+        try {
+          var o = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}");
+          return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+        } catch (e) { return {}; }
+      }
+
+      function saveOverrides(o) {
+        try { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(o)); } catch (e) {}
+      }
+
+      function getToken() {
+        try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+      }
+
+      function applyOverrides(data) {
+        var overrides = loadOverrides();
+        data.items.forEach(function (item) {
+          var ov = overrides[item[1]];
+          if (!ov) return;
+          if (ov.done) {
+            item[0] = true;
+            item[2] = "Done";
+          } else {
+            item[0] = false;
+            if (isTier(ov.prevTime)) item[2] = ov.prevTime;
+            else if (!isTier(item[2])) item[2] = "Now";
+          }
+        });
+        return data;
+      }
+
+      function updateSyncNote() {
+        var el = document.getElementById("syncNote");
+        if (!el) return;
+        if (!getToken()) {
+          el.textContent = "Checks save on this device only. Add sync below to share them everywhere.";
+        } else if (syncFailed) {
+          el.textContent = "Could not reach the shared list, so this check saved on this device only.";
+        } else {
+          el.textContent = "";
+        }
+      }
+
+      function findRawItem(items, text, preferDone) {
+        var fallback = null;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i][1] !== text) continue;
+          if (items[i][0] === preferDone) return items[i];
+          if (!fallback) fallback = items[i];
+        }
+        return fallback;
+      }
+
+      function onToggle(text, nowDone) {
+        if (!currentData) return;
+        var preState = !nowDone;
+        var item = findRawItem(currentData.items, text, preState);
+        if (!item) return;
+        var overrides = loadOverrides();
+        var prevOv = overrides[text];
+        var restoredTier = null;
+        if (nowDone) {
+          var prevTier = isTier(item[2]) ? item[2]
+            : (prevOv && isTier(prevOv.prevTime) ? prevOv.prevTime : null);
+          item[0] = true;
+          item[2] = "Done";
+          overrides[text] = { done: true, prevTime: prevTier };
+        } else {
+          restoredTier = (prevOv && isTier(prevOv.prevTime)) ? prevOv.prevTime : "Now";
+          item[0] = false;
+          item[2] = restoredTier;
+          overrides[text] = { done: false, prevTime: restoredTier };
+        }
+        saveOverrides(overrides);
+        render(currentData);
+        syncToggle(text, nowDone, restoredTier, preState);
+      }
+
+      function syncToggle(text, nowDone, restoredTier, preState) {
+        var token = getToken();
+        if (!token) { updateSyncNote(); return; }
+        var headers = { Authorization: "Bearer " + token };
+        fetch(GIST_API, { headers: headers })
+          .then(function (r) {
+            if (!r.ok) throw new Error("bad status");
+            return r.json();
+          })
+          .then(function (g) {
+            var data = JSON.parse(g.files["todo.json"].content);
+            if (!validData(data)) throw new Error("bad shape");
+            var item = findRawItem(data.items, text, preState);
+            if (!item) throw new Error("not found");
+            item[0] = nowDone;
+            item[2] = nowDone ? "Done" : (isTier(restoredTier) ? restoredTier : "Now");
+            return fetch(GIST_API, {
+              method: "PATCH",
+              headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+              body: JSON.stringify({ files: { "todo.json": { content: JSON.stringify(data, null, 1) } } })
+            });
+          })
+          .then(function (r) {
+            if (!r || !r.ok) throw new Error("bad status");
+            var overrides = loadOverrides();
+            delete overrides[text];
+            saveOverrides(overrides);
+            syncFailed = false;
+            updateSyncNote();
+          })
+          .catch(function () {
+            syncFailed = true;
+            updateSyncNote();
+          });
+      }
 
       function validData(d) {
         if (!d || !Array.isArray(d.items)) return false;
@@ -468,10 +650,12 @@
       function makeTaskRow(q, opts) {
         var li = document.createElement("li");
         li.className = "task" + (q.done ? " done" : "") + (opts.compact ? " compact" : "") + (opts.nextup ? " nextup" : "");
-        var box = document.createElement("span");
-        box.className = "box";
-        box.setAttribute("aria-hidden", "true");
-        box.textContent = q.done ? "✓" : "";
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.className = "box task-check";
+        box.checked = q.done;
+        box.setAttribute("aria-label", "Mark task done");
+        box.addEventListener("change", function () { onToggle(q.text, box.checked); });
         var main = document.createElement("div");
         main.className = "qmain";
         if (opts.nextup) {
@@ -499,6 +683,7 @@
       }
 
       function render(data) {
+        currentData = data;
         var tasks = data.items.map(normItem);
         var cleared = tasks.filter(function (q) { return q.done; });
         var open = tasks.filter(function (q) { return !q.done; });
@@ -637,7 +822,7 @@
         function useFallback() {
           if (done) return;
           done = true;
-          render(FALLBACK);
+          render(applyOverrides(FALLBACK));
         }
         var timer = setTimeout(useFallback, 8000);
         fetch(LIVE_URL, { cache: "no-store" })
@@ -650,13 +835,36 @@
             if (done) return;
             done = true;
             clearTimeout(timer);
-            render(d);
+            render(applyOverrides(d));
           })
           .catch(function () {
             clearTimeout(timer);
             useFallback();
           });
       }
+
+      (function () {
+        var btn = document.getElementById("syncToggleBtn");
+        var panel = document.getElementById("syncPanel");
+        var input = document.getElementById("syncTokenInput");
+        btn.addEventListener("click", function () { panel.hidden = !panel.hidden; });
+        document.getElementById("syncSaveBtn").addEventListener("click", function () {
+          var t = input.value.replace(/^\s+|\s+$/g, "");
+          if (t) {
+            try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {}
+            syncFailed = false;
+          }
+          input.value = "";
+          updateSyncNote();
+        });
+        document.getElementById("syncRemoveBtn").addEventListener("click", function () {
+          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+          input.value = "";
+          syncFailed = false;
+          updateSyncNote();
+        });
+        updateSyncNote();
+      })();
 
       load();
     </script>
